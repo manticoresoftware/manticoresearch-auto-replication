@@ -95,6 +95,12 @@ class ManticoreJson
         Logger::info("Filter cluster nodes by availability");
         Logger::debug("Stored cluster nodes ".json_encode($nodes));
 
+        $this->replaceNodesList($this->findAvailableNodes($nodes, $port, $shortClusterName, $attempts));
+    }
+
+    /** Probe candidate host:port entries without changing the saved configuration. */
+    public function findAvailableNodes(array $nodes, $port, $shortClusterName, $attempts): array
+    {
         $availableNodes = [];
         foreach ($nodes as $node) {
             $node = trim($node);
@@ -115,7 +121,7 @@ class ManticoreJson
             }
         }
 
-        $this->replaceNodesList($availableNodes);
+        return $availableNodes;
     }
 
     public function getConf()
@@ -200,7 +206,8 @@ class ManticoreJson
         return $parts[0];
     }
 
-    protected function replaceNodesList(array $nodesList): void
+    /** Replace the saved peers, including explicitly clearing the list. */
+    public function replaceNodesList(array $nodesList): void
     {
         $newNodes = implode(',', $nodesList);
 
