@@ -204,6 +204,41 @@ class ManticoreJsonTest extends TestCase
         $this->assertSame('', $conf['clusters']['m_cluster']['nodes']);
     }
 
+    /** @test */
+    public function checkingExplicitPeersDoesNotChangeStoredNodes()
+    {
+        $conf = $this->getConf();
+        $json = $this->getManticoreJsonClass($conf);
+        $this->manticoreMock->shouldReceive('checkClusterName')->once()->andThrow(new \RuntimeException('unreachable'));
+        $this->manticoreMock->shouldReceive('checkClusterName')->once()->andReturn(false);
+        $this->manticoreMock->shouldReceive('checkClusterName')->once()->andReturn(true);
+
+        $this->assertSame(['live:9312'], $json->findAvailableNodes(['down:9312', 'wrong:9312', 'live:9312'], 9306, 'm1', 1));
+        $this->assertSame($conf, $json->getConf());
+        $json->setClusterNodes([]);
+        $this->assertSame([], $json->getClusterNodes());
+    }
+
+    /** @test */
+    public function setClusterNodesKeepsProtectedOverridesCompatible()
+    {
+        $json = new class extends ManticoreJson {
+            public array $receivedNodes = [];
+
+            public function __construct()
+            {
+            }
+
+            protected function replaceNodesList(array $nodesList): void
+            {
+                $this->receivedNodes = $nodesList;
+            }
+        };
+
+        $json->setClusterNodes(['peer:9312']);
+        $this->assertSame(['peer:9312'], $json->receivedNodes);
+    }
+
     /**
      * @test
      *

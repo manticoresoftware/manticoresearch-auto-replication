@@ -11,10 +11,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
-      - run: echo "The ${{ github.repository }} repository has been cloned to the runner."
-      - uses: php-actions/composer@v6
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
         with:
-          php_extensions: mysqli
-      - run: echo "Composer dependencies have been installed"
+          php-version: '8.5'
+          extensions: curl, dom, mbstring, mysqli, xml, xmlwriter
+          tools: composer:2
+          coverage: none
+      - run: composer install --no-interaction --no-progress --prefer-dist
       - run: vendor/bin/phpunit
