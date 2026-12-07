@@ -207,7 +207,12 @@ class ManticoreJson
     }
 
     /** Replace the saved peers, including explicitly clearing the list. */
-    public function replaceNodesList(array $nodesList): void
+    public function setClusterNodes(array $nodesList): void
+    {
+        $this->replaceNodesList($nodesList);
+    }
+
+    protected function replaceNodesList(array $nodesList): void
     {
         $newNodes = implode(',', $nodesList);
 
