@@ -15,6 +15,7 @@ class ManticoreConnector
     protected string $rtInclude;
     protected $fields;
     protected array $searchdStatus = [];
+    private string $clusterOptions = '';
 
     public function __construct($host, $port, $clusterName, $maxAttempts, $connect = true)
     {
@@ -60,6 +61,11 @@ class ManticoreConnector
     public function setMaxAttempts($maxAttempts): void
     {
         $this->fetcher->setMaxAttempts($maxAttempts);
+    }
+
+    public function setClusterOptions(string $options): void
+    {
+        $this->clusterOptions = $options;
     }
 
     public function getStatus($log = true): void
@@ -117,7 +123,7 @@ class ManticoreConnector
 
     public function createCluster($log = true): bool
     {
-        $this->fetcher->query('CREATE CLUSTER '.$this->clusterName, $log);
+        $this->fetcher->query('CREATE CLUSTER '.$this->clusterName.$this->clusterOptionsClause(), $log);
 
         if ($this->getConnectionError()) {
             return false;
@@ -190,7 +196,7 @@ class ManticoreConnector
         if ($this->checkClusterName()) {
             return true;
         }
-        $this->fetcher->query('JOIN CLUSTER '.$this->clusterName.' at \''.$hostname.':9312\'', $log);
+        $this->fetcher->query('JOIN CLUSTER '.$this->clusterName.' at \''.$hostname.':9312\''.$this->clusterOptionsClause(), $log);
 
         if ($this->getConnectionError()) {
             return false;
@@ -285,6 +291,15 @@ class ManticoreConnector
     public function getConnectionError(): string
     {
         return $this->fetcher->getConnectionError();
+    }
+
+    private function clusterOptionsClause(): string
+    {
+        if ($this->clusterOptions === '') {
+            return '';
+        }
+
+        return " '".$this->fetcher->escape_string($this->clusterOptions)."' AS options";
     }
 
     protected function checkIsStatusLoaded()
